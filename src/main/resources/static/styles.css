@@ -1,9 +1,9 @@
 :root {
-[hidden] { display: none !important; }
   --bg: #f6f5f1; --surface: #fff; --ink: #1d1d1b; --muted: #6b6a65; --line: #e4e2db;
   --accent: #e0531f; --accent-ink: #fff; --ok: #1f7a4d; --danger: #b42318;
   --radius: 12px; font-family: "Inter", system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif;
 }
+[hidden] { display: none !important; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); }
 .topbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 2; }
