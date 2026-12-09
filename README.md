@@ -4,7 +4,7 @@ A Spring Boot web app. You speak, possibly mixing Hindi and English in one sente
 
 > Example: *"Kal meeting hai at 10 AM, please sabko inform kar dena."*
 
-**Live demo:** `<add your Render URL here>`
+**Live demo:** https://speech-to-text-x7vw.onrender.com (free tier, so the first load after idle can take about a minute)
 
 ## Features
 
