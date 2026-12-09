@@ -5,6 +5,16 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: speech_to_text
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -12,5 +22,5 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      # Unit tests + API integration tests against PostgreSQL in Docker (Testcontainers)
+      # Unit tests + API integration tests against the PostgreSQL service above
       - run: mvn -B verify

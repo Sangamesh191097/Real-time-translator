@@ -82,10 +82,11 @@ mvn spring-boot:run
 ## Tests
 
 ```bash
-mvn verify     # needs Docker (Testcontainers starts a real PostgreSQL)
+docker compose up -d db   # or any local PostgreSQL with a speech_to_text database
+mvn verify
 ```
 - `GeminiMessagesTest`: building the setup and audio messages, and parsing interim, final, error and garbage replies (including Hinglish text).
-- `TranscriptionApiTest`: the full CRUD flow, search and pagination, and validation errors, all against real PostgreSQL.
+- `TranscriptionApiTest`: the full CRUD flow, search and pagination, and validation errors, all against a real PostgreSQL.
 
 GitHub Actions runs these on every push (`.github/workflows/ci.yml`).
 

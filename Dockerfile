@@ -4,7 +4,7 @@ WORKDIR /app
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
 COPY src ./src
-# Tests run in CI (they need Docker for Testcontainers), so skip them in the image build.
+# Tests run in CI (they need a database), so skip them in the image build.
 RUN mvn -B -q package -DskipTests
 
 # ---- run ----

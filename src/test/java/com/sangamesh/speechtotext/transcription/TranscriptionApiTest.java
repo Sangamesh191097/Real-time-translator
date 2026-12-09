@@ -15,26 +15,20 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-/** End-to-end CRUD tests against a real PostgreSQL started by Testcontainers (needs Docker). */
+/**
+ * End-to-end CRUD tests against a real PostgreSQL, configured through the DB_* env vars
+ * (a service container in CI; `docker compose up db` locally).
+ */
 @SpringBootTest(properties = "gemini.api-key=")
 @AutoConfigureMockMvc
-@Testcontainers
 class TranscriptionApiTest {
-
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
 
     @Autowired
     MockMvc mvc;
