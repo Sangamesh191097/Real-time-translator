@@ -1,0 +1,24 @@
+# One-click deploy on Render (https://render.com): New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: speech-to-text
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: speech-to-text-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: speech-to-text-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: speech-to-text-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: speech-to-text-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: speech-to-text-db, property: password }
+      - key: GEMINI_API_KEY
+        sync: false   # Render asks for the value when you create the Blueprint
+databases:
+  - name: speech-to-text-db
+    plan: free
+    databaseName: speech_to_text

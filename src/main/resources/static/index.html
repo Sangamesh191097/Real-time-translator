@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Speech to Text · Hindi + English</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" aria-hidden="true"></span>
+      <h1>Speech to Text</h1>
+      <span class="tag">हिंदी + English</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="live" role="tab" aria-selected="true">Live</button>
+      <button class="tab" data-tab="history" role="tab" aria-selected="false">Dashboard</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- LIVE -->
+    <section id="tab-live" class="panel">
+      <div class="controls">
+        <label>Engine
+          <select id="engine">
+            <option value="gemini-live">Gemini Live (server)</option>
+            <option value="web-speech">Browser speech (fallback)</option>
+          </select>
+        </label>
+        <label id="langWrap" hidden>Language
+          <select id="lang">
+            <option value="hi-IN">Hindi (India) – best for Hinglish</option>
+            <option value="en-IN">English (India)</option>
+          </select>
+        </label>
+        <span id="status" class="status">Idle</span>
+      </div>
+
+      <button id="recordBtn" class="record" aria-pressed="false">
+        <span class="mic" aria-hidden="true"></span><span class="label">Start speaking</span>
+      </button>
+      <p class="hint">Try: “Kal meeting hai at 10 AM, please sabko inform kar dena.”</p>
+
+      <div class="transcript" aria-live="polite">
+        <span id="finalText"></span><span id="interimText" class="interim"></span>
+        <p id="placeholder" class="muted">Your words will appear here as you speak…</p>
+      </div>
+
+      <div class="actions">
+        <input id="titleInput" type="text" maxlength="200" placeholder="Title (optional)" />
+        <button id="speakLiveBtn" class="ghost" disabled>🔊 Read aloud</button>
+        <button id="clearBtn" class="ghost" disabled>Clear</button>
+        <button id="saveBtn" class="primary" disabled>Save transcription</button>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="tab-history" class="panel" hidden>
+      <div class="controls">
+        <input id="searchInput" type="search" placeholder="Search title or text…" />
+        <button id="newBtn" class="primary">+ New</button>
+      </div>
+      <table class="table">
+        <thead><tr><th>Title</th><th>Transcript</th><th>Engine</th><th>Length</th><th>Created</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="muted" hidden>No transcriptions yet. Record one on the Live tab.</p>
+      <div class="pager">
+        <button id="prevBtn" class="ghost">‹ Prev</button>
+        <span id="pageInfo"></span>
+        <button id="nextBtn" class="ghost">Next ›</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="editDialog">
+    <form method="dialog" id="editForm">
+      <h2 id="dialogTitle">Edit transcription</h2>
+      <label>Title<input name="title" required maxlength="200" /></label>
+      <label>Transcript<textarea name="content" rows="8" required></textarea></label>
+      <p id="formError" class="error" hidden></p>
+      <menu>
+        <button value="cancel" formnovalidate class="ghost">Cancel</button>
+        <button id="dialogSave" value="save" class="primary">Save</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
