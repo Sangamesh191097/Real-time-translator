@@ -119,6 +119,26 @@ class TranscriptionApiTest {
     }
 
     @Test
+    void statsSumsCountsAndDurationPerEngine() throws Exception {
+        mvc.perform(get("/api/transcriptions/stats"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total", is(0)))
+                .andExpect(jsonPath("$.total_duration_ms", is(0)));
+
+        create("a", "one");   // gemini-live, 4200 ms each
+        create("b", "two");
+        mvc.perform(post("/api/transcriptions").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"c\",\"content\":\"three\"}"))  // manual, 0 ms
+                .andExpect(status().isCreated());
+
+        mvc.perform(get("/api/transcriptions/stats"))
+                .andExpect(jsonPath("$.total", is(3)))
+                .andExpect(jsonPath("$.total_duration_ms", is(8400)))
+                .andExpect(jsonPath("$.by_engine['gemini-live']", is(2)))
+                .andExpect(jsonPath("$.by_engine['manual']", is(1)));
+    }
+
+    @Test
     void configReportsGeminiDisabledWithoutKey() throws Exception {
         mvc.perform(get("/api/config"))
                 .andExpect(status().isOk())

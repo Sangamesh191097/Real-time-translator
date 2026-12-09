@@ -76,6 +76,20 @@ public class TranscriptionRepository {
         return jdbc.query(sql, this::map, args.toArray()).stream().findFirst();
     }
 
+    public TranscriptionStats stats() {
+        Map<String, Long> byEngine = new LinkedHashMap<>();
+        long[] totals = new long[2];
+        jdbc.query("SELECT engine, COUNT(*) AS n, COALESCE(SUM(duration_ms), 0) AS ms"
+                        + " FROM transcriptions GROUP BY engine ORDER BY n DESC, engine",
+                (ResultSet rs) -> {
+                    long n = rs.getLong("n");
+                    byEngine.put(rs.getString("engine"), n);
+                    totals[0] += n;
+                    totals[1] += rs.getLong("ms");
+                });
+        return new TranscriptionStats(totals[0], totals[1], byEngine);
+    }
+
     public boolean delete(long id) {
         return jdbc.update("DELETE FROM transcriptions WHERE id = ?", id) > 0;
     }

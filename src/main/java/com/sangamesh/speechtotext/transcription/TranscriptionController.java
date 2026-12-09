@@ -37,6 +37,12 @@ public class TranscriptionController {
         return service.list(q, page, limit);
     }
 
+    /** Totals for the dashboard header. Literal paths win over {id}, so this never hits get(). */
+    @GetMapping("/stats")
+    public TranscriptionStats stats() {
+        return service.stats();
+    }
+
     @GetMapping("/{id}")
     public Transcription get(@PathVariable("id") @Positive long id) {
         return service.get(id);
