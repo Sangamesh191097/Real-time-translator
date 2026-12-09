@@ -1,9 +1,11 @@
 package com.sangamesh.speechtotext.live;
 
+import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayDeque;
@@ -26,6 +28,7 @@ public final class GeminiLiveSession implements WebSocket.Listener {
     private final Consumer<ServerEvent> events;
     private final String setupMessage;
     private final StringBuilder incoming = new StringBuilder();
+    private final ByteArrayOutputStream incomingBinary = new ByteArrayOutputStream();
     private final Deque<byte[]> pending = new ArrayDeque<>();
 
     private WebSocket socket;
@@ -105,15 +108,34 @@ public final class GeminiLiveSession implements WebSocket.Listener {
         if (last) {
             String message = incoming.toString();
             incoming.setLength(0);
-            for (ServerEvent event : GeminiMessages.parse(message)) {
-                if (event.type() == ServerEvent.Type.READY) {
-                    markReady();
-                }
-                events.accept(event);
-            }
+            handleMessage(message);
         }
         webSocket.request(1);
         return null;
+    }
+
+    /** Gemini Live sends its JSON messages as binary (UTF-8) frames, so both frame types are handled. */
+    @Override
+    public CompletionStage<?> onBinary(WebSocket webSocket, ByteBuffer data, boolean last) {
+        byte[] chunk = new byte[data.remaining()];
+        data.get(chunk);
+        incomingBinary.write(chunk, 0, chunk.length);
+        if (last) {
+            String message = incomingBinary.toString(StandardCharsets.UTF_8);
+            incomingBinary.reset();
+            handleMessage(message);
+        }
+        webSocket.request(1);
+        return null;
+    }
+
+    private void handleMessage(String message) {
+        for (ServerEvent event : GeminiMessages.parse(message)) {
+            if (event.type() == ServerEvent.Type.READY) {
+                markReady();
+            }
+            events.accept(event);
+        }
     }
 
     @Override
