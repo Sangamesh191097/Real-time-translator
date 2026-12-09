@@ -52,6 +52,20 @@ function render() {
   $('saveBtn').disabled = state.recording || !state.finals.length;
   $('clearBtn').disabled = state.recording || !has;
   $('speakLiveBtn').disabled = !state.finals.length;
+  const words = [...state.finals, state.interim].join(' ').trim().split(/\s+/).filter(Boolean).length;
+  $('wordCount').textContent = `${words} word${words === 1 ? '' : 's'}`;
+}
+
+// Elapsed recording time, counting earlier takes in the same transcript.
+const fmt = (ms) => {
+  const s = Math.floor(ms / 1000);
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+};
+let timerId;
+function updateTimer() {
+  const running = state.recording ? Date.now() - state.startedAt : 0;
+  $('timer').textContent = fmt(state.durationMs + running);
+  $('timer').classList.toggle('live', state.recording);
 }
 function setStatus(text, cls = '') {
   $('status').textContent = text;
@@ -63,6 +77,9 @@ function setRecording(on) {
   $('recordBtn').querySelector('.label').textContent = on ? 'Stop' : 'Start speaking';
   $('engine').disabled = on;
   $('lang').disabled = on;
+  clearInterval(timerId);
+  if (on) timerId = setInterval(updateTimer, 250);
+  updateTimer();
   render();
 }
 
@@ -160,8 +177,8 @@ $('recordBtn').addEventListener('click', async () => {
   }
   state.engine = $('engine').value;
   try {
-    setRecording(true);
     state.startedAt = Date.now();
+    setRecording(true);
     state.stopFn = state.engine === 'gemini-live' ? await startGemini() : startWebSpeech();
   } catch (err) {
     setRecording(false);
@@ -174,6 +191,7 @@ $('speakLiveBtn').addEventListener('click', () => speak(state.finals.join(' ')))
 $('clearBtn').addEventListener('click', () => {
   Object.assign(state, { finals: [], interim: '', durationMs: 0 });
   $('titleInput').value = '';
+  updateTimer();
   setStatus('Idle');
   render();
 });
