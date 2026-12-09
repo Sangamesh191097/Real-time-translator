@@ -26,6 +26,10 @@ public class TranscriptionService {
                 safePage, safeLimit, repository.count(search));
     }
 
+    public TranscriptionStats stats() {
+        return repository.stats();
+    }
+
     public Transcription get(long id) {
         return repository.findById(id).orElseThrow(() -> notFound(id));
     }
